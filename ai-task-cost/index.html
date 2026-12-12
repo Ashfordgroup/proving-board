@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Task Cost Estimator — free AetherIQ calculator</title><meta name="description" content="Free browser-only calculator for the model and human-review cost of one finished AI task.">
+<style>:root{color-scheme:light dark}*{box-sizing:border-box}body{font-family:system-ui,sans-serif;line-height:1.55;margin:auto;max-width:54rem;padding:1.25rem}label{display:block;margin:.7rem 0}input{font:inherit;width:100%;padding:.5rem}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:1rem}.panel{border:1px solid #8886;border-radius:.5rem;padding:1rem;margin:1rem 0}button{font:inherit;padding:.55rem 1rem;cursor:pointer}table{border-collapse:collapse;width:100%}th,td{border:1px solid #8886;padding:.4rem}.small{font-size:.9rem;opacity:.85}</style></head>
+<body><main><h1>AI Task Cost Estimator</h1><p class="small">Free. No sign-up. Your numbers stay in this browser tab; nothing is uploaded.</p>
+<p>Model prices are usually quoted per million tokens. Businesses need a different number: what one finished task costs after extra runs and human review. Enter token counts from a real test and current prices from your provider. This page supplies no provider prices, because stale prices make neat but wrong answers.</p>
+<section class="panel"><h2>Estimate one workflow</h2><div class="grid">
+<label>Finished tasks per month <input id="tasks" type="number" min="0" step="any"></label>
+<label>Input tokens per run <input id="inTok" type="number" min="0" step="any"></label>
+<label>Output tokens per run <input id="outTok" type="number" min="0" step="any"></label>
+<label>Input price per million tokens ($) <input id="inPrice" type="number" min="0" step="any"></label>
+<label>Output price per million tokens ($) <input id="outPrice" type="number" min="0" step="any"></label>
+<label>Extra runs for retries/rework (%) <input id="retry" type="number" min="0" step="any"></label>
+<label>Human review minutes per finished task <input id="minutes" type="number" min="0" step="any"></label>
+<label>Loaded hourly cost of reviewer ($) <input id="hourly" type="number" min="0" step="any"></label></div>
+<button id="run" type="button">Calculate</button> <button id="sample" type="button">Restore fictional sample</button>
+<div id="out" aria-live="polite"></div></section>
+<h2>Get honest inputs</h2><ol><li>Run representative tasks, including hard ones, and record the token counts your provider returns.</li><li>Count retries and rework. A workflow that needs two runs is not a one-run workflow.</li><li>Time the human check. Review is often the real cost, and removing it is a risk decision, not a formatting choice.</li><li>Add charges this tool does not know: search, storage, software seats, integration, support, and taxes where they apply.</li><li>Compare cost per <em>accepted</em> task, not cost per prompt.</li></ol>
+<p><strong>Plain English:</strong> a token is a small piece of text the model reads or writes. Input tokens go to the model; output tokens come back. Some providers price cached, reasoning, image, or tool use separately, so read the current price page before relying on an estimate.</p>
+<p class="small">General information. No provider, savings, or return is promised. From AetherIQ — advanced AI, in plain English.</p>
+</main><script src="core.js"></script><script>
+const ids=['tasks','inTok','outTok','inPrice','outPrice','retry','minutes','hourly'];
+function restore(){[500,4000,800,2,8,10,3,40].forEach((v,i)=>document.getElementById(ids[i]).value=v);out.innerHTML='<p class="small">Fictional sample loaded. These are not provider prices.</p>'}
+const money=n=>n.toLocaleString(undefined,{style:'currency',currency:'USD'});
+document.getElementById('sample').onclick=restore;
+document.getElementById('run').onclick=()=>{try{
+ const r=AiTaskCost.calculate({tasks:tasks.value,inputTokens:inTok.value,outputTokens:outTok.value,inputPricePerMillion:inPrice.value,outputPricePerMillion:outPrice.value,retryPct:retry.value,reviewMinutes:minutes.value,hourlyCost:hourly.value});
+ out.innerHTML=`<h3>Result</h3><table><tr><th>Measure</th><th>Monthly result</th></tr>
+ <tr><td>Model runs, including extra runs</td><td>${r.runs.toLocaleString()}</td></tr>
+ <tr><td>Input / output tokens</td><td>${Math.round(r.inputTokens).toLocaleString()} / ${Math.round(r.outputTokens).toLocaleString()}</td></tr>
+ <tr><td>Model cost</td><td>${money(r.apiCost)}</td></tr>
+ <tr><td>Human review</td><td>${r.reviewHours.toFixed(2)} hours (${money(r.reviewCost)})</td></tr>
+ <tr><td>Total estimated cost</td><td><strong>${money(r.totalMonthly)}</strong></td></tr>
+ <tr><td>Cost per finished task</td><td><strong>${money(r.costPerFinishedTask)}</strong></td></tr>
+ <tr><td>Model-only cost per finished task</td><td>${money(r.apiPerFinishedTask)}</td></tr></table>
+ <p>Use the finished-task number in the business case. Keep the test set and date with it, then re-run the estimate when the model, prompt, or price changes.</p>`;
+}catch(e){out.innerHTML='<p role="alert"><strong>'+e.message+'</strong></p>'}};
+restore();
+</script></body></html>
