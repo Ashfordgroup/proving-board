@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent Access Check | AetherIQ</title>
+<meta name="description" content="Check what an AI agent can read, write, send, spend, or delete before it does real work. Free, browser-only, no sign-up.">
+<style>
+:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;font-family:Georgia,serif;color:#18202a;background:#f4f6f8;line-height:1.55}
+main{max-width:760px;margin:auto;padding:32px 20px 64px}.kicker{font-family:Helvetica,Arial,sans-serif;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#27567a}
+h1{font-size:34px;line-height:1.15}h2{font-size:21px;margin-top:32px}.card{background:#fff;border:1px solid #ccd6df;border-radius:10px;padding:22px;margin-top:20px}
+label{display:block;font-family:Helvetica,Arial,sans-serif;font-size:14px;font-weight:700;margin:16px 0 4px}
+select{width:100%;font-size:16px;padding:10px;border:1px solid #aebcc8;border-radius:6px;background:#fff}
+.check{font-weight:400;font-size:15px}.check input{margin-right:8px}
+button{margin-top:20px;font-family:Helvetica,Arial,sans-serif;font-size:16px;font-weight:700;padding:12px 20px;border:0;border-radius:6px;background:#17405f;color:#fff;cursor:pointer}
+button.secondary{background:#dde6ee;color:#18202a;margin-left:8px}.red{background:#fbe9e9;border-left:4px solid #9b2226;padding:12px 16px}
+.note{background:#e8eff5;border-left:4px solid #27567a;padding:12px 16px;margin-top:18px}footer{margin-top:40px;font-size:14px}a{color:#17405f}
+</style></head><body><main>
+<div class="kicker">AetherIQ &middot; Weekly free tool &middot; December 17, 2026</div>
+<h1>Agent Access Check</h1>
+<p>An AI agent is software that can carry out several steps toward a goal. Before one touches real work, answer plain questions about its account, its owner, and what it can reach. This page turns your answers into a score and a list of gaps.</p>
+<p>It runs in your browser. No sign-up, no uploads, no analytics, and nothing you choose is sent anywhere. The link is public if you share it.</p>
+<div class="card">
+<label for="identity">Whose account does the agent use?</label>
+<select id="identity"><option value="unsure">Not sure</option><option value="own">Its own named account</option><option value="shared">A person's account, or a shared sign-in</option></select>
+<label class="check"><input type="checkbox" id="owner">One named person owns this agent and its mistakes</label>
+<label class="check"><input type="checkbox" id="startsClosed">It started with almost no access; we shared items on purpose</label>
+<label for="readScope">What can it read?</label>
+<select id="readScope"><option value="broad">Broad access, or I cannot list it</option><option value="some">Partly listed</option><option value="named">Only named folders, threads, and systems</option></select>
+<label for="writeScope">Where can it write or edit?</label>
+<select id="writeScope"><option value="broad">Broad access, or I cannot list it</option><option value="named">Only named places</option><option value="none">It cannot write</option></select>
+<label>Can it do any of these?</label>
+<label class="check"><input type="checkbox" id="canSend">Send messages or email</label>
+<label class="check"><input type="checkbox" id="canSpend">Spend money or commit the business</label>
+<label class="check"><input type="checkbox" id="canDelete">Delete or overwrite records</label>
+<label class="check"><input type="checkbox" id="canChangeAccess">Change who can reach data</label>
+<label for="approval">Does a person approve first?</label>
+<select id="approval"><option value="none">No, or not sure</option><option value="some">For some of those actions</option><option value="all">Yes, before every one of those actions</option></select>
+<label class="check"><input type="checkbox" id="auditLog">I can read a log of what it did, when, and under which account</label>
+<label class="check"><input type="checkbox" id="reviewDate">We have a date to review and remove unused access</label>
+<label class="check"><input type="checkbox" id="killSwitch">We know how to pause it and revoke access quickly</label>
+<button id="run" type="button">Run the check</button><button id="sample" class="secondary" type="button">Load the fictional sample</button>
+<div id="results" aria-live="polite"></div></div>
+<h2>How the points work</h2>
+<p>Twenty points in all. Its own account and a closed start are worth three each. Named reading access is worth three. A human pause before sending, spending, deleting, or changing access is worth three, and an agent that can do none of those things earns those points without a pause to configure. The owner, writing limits, and a readable log are worth two each. A review date and a way to shut it off are worth one each.</p>
+<p>The fictional sample is a launch-checklist agent with its own account, one project folder, one chat space, and approval before it sends anything. It scores 20 out of 20. The company and the setup are made up, and a perfect checklist still is not proof the agent behaves well.</p>
+<div class="note"><p><strong>What this cannot tell you.</strong> It cannot inspect your settings, read a vendor contract, or catch a folder someone shared last Tuesday. Check the actual sharing list and the actual log. If regulated data, customer records, or payments are involved, get the people who answer for those systems into the room before you switch anything on.</p></div>
+<h2>Sources</h2>
+<p>Google Cloud, December 9, 2026: <a href="https://cloud.google.com/blog/products/ai-machine-learning/whats-new-gemini-agent">What's new with the Gemini agent</a>. NIST glossary, least privilege: <a href="https://csrc.nist.gov/glossary/term/least_privilege">csrc.nist.gov/glossary/term/least_privilege</a>.</p>
+<footer>AetherIQ. A checklist, not a security audit. No result here promises an agent is safe.</footer>
+</main>
+<script type="module">
+import { evaluateAccess } from "./core.js";
+const $=id=>document.getElementById(id);
+$("sample").addEventListener("click",()=>{ $("identity").value="own"; $("readScope").value="named"; $("writeScope").value="named"; $("approval").value="all";
+["owner","startsClosed","canSend","auditLog","reviewDate","killSwitch"].forEach(id=>$(id).checked=true);
+["canSpend","canDelete","canChangeAccess"].forEach(id=>$(id).checked=false); $("run").click(); });
+$("run").addEventListener("click",()=>{
+ const ids=["owner","startsClosed","canSend","canSpend","canDelete","canChangeAccess","auditLog","reviewDate","killSwitch"];
+ const input={identity:$("identity").value,readScope:$("readScope").value,writeScope:$("writeScope").value,approval:$("approval").value};
+ ids.forEach(id=>input[id]=$(id).checked);
+ const r=evaluateAccess(input);
+ let h=`<h2>${r.points} out of ${r.max} (${r.percent}%)</h2><p>${r.verdict}</p>`;
+ if(r.critical.length) h+=`<div class="red"><p><strong>Fix first</strong></p><ul>${r.critical.map(x=>`<li>${x}</li>`).join("")}</ul></div>`;
+ if(r.flags.length) h+=`<p><strong>Also worth closing</strong></p><ul>${r.flags.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+ if(!r.critical.length&&!r.flags.length) h+=`<p>No gaps in the answers you gave. Now verify them against the real settings and log.</p>`;
+ $("results").innerHTML=h;
+});
+</script></body></html>
